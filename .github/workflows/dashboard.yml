@@ -1,0 +1,53 @@
+name: dashboard
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'components/dashboard/**'
+      - '.github/workflows/dashboard.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'components/dashboard/**'
+      - '.github/workflows/dashboard.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: components/dashboard/pnpm-lock.yaml
+      - name: Lint
+        run: make lint COMPONENT=dashboard
+      - name: Test
+        run: make test COMPONENT=dashboard
+
+  build-and-push:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 9
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'pnpm'
+          cache-dependency-path: components/dashboard/pnpm-lock.yaml
+      - name: Build and push image
+        run: |
+          IMAGE_TAG=${GITHUB_SHA::7} make image COMPONENT=dashboard
+          IMAGE_TAG=${GITHUB_SHA::7} make push COMPONENT=dashboard
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}

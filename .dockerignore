@@ -1,0 +1,31 @@
+# Git
+.git
+.gitignore
+.github
+
+# Docs
+docs/
+*.md
+LICENSE
+CHANGELOG.md
+
+# IDE
+.idea/
+.vscode/
+*.swp
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Build artifacts
+bin/
+dist/
+node_modules/
+coverage.html
+*.test
+*.out
+
+# Environment
+.env
+.env.*

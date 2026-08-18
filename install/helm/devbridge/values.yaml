@@ -1,0 +1,29 @@
+# Default values for devbridge Helm chart.
+
+server:
+  image:
+    repository: swr.cn-south-1.myhuaweicloud.com/hdspace-devenv/devbridged
+    tag: latest
+    pullPolicy: IfNotPresent
+  replicaCount: 1
+  port: 13000
+  resources:
+    limits:
+      cpu: 500m
+      memory: 256Mi
+    requests:
+      cpu: 100m
+      memory: 128Mi
+
+dashboard:
+  enabled: true
+  image:
+    repository: swr.cn-south-1.myhuaweicloud.com/hdspace-devenv/devbridge-dashboard
+    tag: latest
+    pullPolicy: IfNotPresent
+  port: 80
+
+ingress:
+  enabled: false
+  className: ""
+  host: devbridge.local

@@ -1,0 +1,8 @@
+apiVersion: v2
+name: devbridge
+description: Helm chart for hdspace-devbridge tunnel service
+type: application
+version: 0.1.0
+appVersion: "0.1.0"
+maintainers:
+  - name: HDSPACE-DEV

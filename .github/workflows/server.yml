@@ -1,0 +1,45 @@
+name: server
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'components/server/**'
+      - '.github/workflows/server.yml'
+  pull_request:
+    branches: [main]
+    paths:
+      - 'components/server/**'
+      - '.github/workflows/server.yml'
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Lint
+        run: make lint COMPONENT=server
+      - name: Test
+        run: make test COMPONENT=server
+
+  build-and-push:
+    needs: test
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-go@v5
+        with:
+          go-version: '1.22'
+      - name: Build binary
+        run: make build COMPONENT=server
+      - name: Build and push image
+        run: |
+          IMAGE_TAG=${GITHUB_SHA::7} make image COMPONENT=server
+          IMAGE_TAG=${GITHUB_SHA::7} make push COMPONENT=server
+        env:
+          DOCKER_USERNAME: ${{ secrets.DOCKER_USERNAME }}
+          DOCKER_PASSWORD: ${{ secrets.DOCKER_PASSWORD }}
